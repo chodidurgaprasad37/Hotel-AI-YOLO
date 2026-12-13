@@ -73,6 +73,35 @@ ffmpeg -i hall_monday.mp4 -vf fps=1/3 detector/data/raw/mon_%05d.jpg
 
 Store raw frames in `detector/data/raw/` — it is git-ignored, so never commit footage.
 
+### Where to get images
+
+Use three sources. Keep your own footage as most of the dataset.
+
+| Source | What it gives you | Notes |
+|---|---|---|
+| **Your cameras** | the real angle, light, table layout, plates | at least 70% of the set; no public data replaces this |
+| **COCO** (`cocodataset.org`) | `person`, `dining table` | already used by `yolov8n.pt`; do not re-download unless you need raw frames |
+| **Open Images V7** | `person`, `plate`, `tableware`, food classes | very large; download only the classes you need; each image has its own licence |
+| **Roboflow Universe** | ready YOLO datasets | search "plate detection", "food tray waste", "table cleanliness"; filter by licence and class count |
+| **Kaggle datasets** | food images, tray waste, canteen data | check the annotation format; many are classification only, no boxes |
+| **UEC Food-256** | food dishes with boxes | food appearance only; no plates on tables, no CCTV view |
+| **CrowdHuman, MOT17, MOT20** | people in CCTV-like scenes | helps `person` recall; no hotel tables or plates |
+
+Rules for public data:
+
+1. Check the licence. Some datasets are research-only. Write the licence in your report and
+the dataset notes.
+2. Check the annotation format. You need YOLO boxes. Classification folders are not
+usable for detection without new labeling.
+3. Look at 20 random images before you download 20 GB. If the camera height, angle or
+room do not match yours, the data will not help.
+4. Keep a source list: image file, dataset name, licence. You need this for the report.
+5. Convert to YOLO format and merge into `data/labeled/`. Label classes with your own
+rules from Step 2. A public label for `plate` may not mean the same as yours.
+
+A model trained only on public food photos will fail in your dining room. Public data
+adds class variety. Your footage decides accuracy.
+
 **Deliverable:** `detector/data/raw/` with 800+ images.
 **Pitfall:** exporting 10 frames per second instead of 1 per 3 s. You get thousands of
 near-duplicates and a dataset that is 95% one scene.
