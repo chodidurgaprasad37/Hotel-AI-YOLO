@@ -16,6 +16,9 @@ These rules are mandatory for any AI agent or assistant working in this reposito
 - Attribute the work to the human author who ran the session. Standard trailers that
   are NOT AI attribution (reviewed-by, refs, etc.) are fine.
 
+The `Commit attribution` job in `.github/workflows/ci.yml` fails a PR or push when a
+new commit message matches these patterns, so this rule is enforced, not just advisory.
+
 Example of a compliant commit:
 
 ```

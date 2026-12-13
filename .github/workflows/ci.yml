@@ -10,6 +10,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  commit-attribution:
+    name: Commit attribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reject AI attribution in commit messages
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif git rev-parse --verify --quiet "${{ github.event.before }}" >/dev/null; then
+            range="${{ github.event.before }}..${{ github.sha }}"
+          else
+            range="-1 ${{ github.sha }}"
+          fi
+          echo "Checking commit messages in: $range"
+          pattern='^[[:space:]]*(co-authored-by:.*(claude|copilot|codebuff|chatgpt|openai|gpt|cursor|devin|aider|gemini|anthropic)|generated with|made by|assisted by)|🤖|codebuff|claude|copilot|chatgpt'
+          if git log --format='%H%n%B%n---' $range | grep -Ein "$pattern"; then
+            echo "::error::AI attribution found in a commit message. Remove Co-Authored-By / 'Generated with' / assistant footers; see AGENTS.md."
+            exit 1
+          fi
+          echo "No AI attribution found."
+
   backend:
     name: Backend lint
     runs-on: ubuntu-latest
