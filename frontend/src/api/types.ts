@@ -38,6 +38,35 @@ export interface CleaningTask {
   completed_at: string | null
 }
 
+export interface HistoryTask {
+  id: number
+  table_number: string | null
+  status: TaskStatus
+  assigned_to_id: number | null
+  assigned_to_name: string | null
+  notes: string | null
+  created_at: string
+  completed_at: string | null
+  duration_seconds: number | null
+}
+
+export interface StaffSummary {
+  user_id: number | null
+  full_name: string
+  completed: number
+  cancelled: number
+  avg_duration_seconds: number | null
+}
+
+export interface CleaningHistory {
+  days: number
+  completed: number
+  cancelled: number
+  avg_duration_seconds: number | null
+  staff: StaffSummary[]
+  tasks: HistoryTask[]
+}
+
 export interface Camera {
   id: number
   name: string

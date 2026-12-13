@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { AdminOnly, ProtectedRoute } from './components/ProtectedRoute'
 import { AdminDashboard } from './pages/AdminDashboard'
 import { CamerasPage } from './pages/CamerasPage'
+import { HistoryPage } from './pages/HistoryPage'
 import { LoginPage } from './pages/LoginPage'
 import { StaffDashboard } from './pages/StaffDashboard'
 
@@ -23,6 +24,7 @@ export default function App() {
               <Route index element={<RoleHome />} />
               <Route element={<AdminOnly />}>
                 <Route path="cameras" element={<CamerasPage />} />
+                <Route path="history" element={<HistoryPage />} />
               </Route>
             </Route>
           </Route>

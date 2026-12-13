@@ -69,8 +69,37 @@ Unknown `table_number` values are ignored (counted in `received`, not in `update
 | ------ | ---- | ---- | ----- |
 | GET | `/tasks?only_open=true` | any | staff see unassigned + own tasks |
 | PATCH | `/tasks/{id}` | any | `{ "status": "in_progress" \| "completed" \| "cancelled" }` |
+| GET | `/tasks/history?days=7&staff_id=&limit=50` | admin | finished tasks + per-staff aggregates |
 
 Starting a task assigns it to the caller. Completing it sets the table to `CLEAN`.
+
+### Cleaning history (admin)
+
+`GET /tasks/history` aggregates tasks closed (`completed` or `cancelled`) inside the
+window. `days` accepts 1–90 (default 7), `staff_id` narrows to one user and `limit`
+(1–200, default 50) caps the returned task list.
+
+```json
+{
+  "days": 7,
+  "completed": 12,
+  "cancelled": 1,
+  "avg_duration_seconds": 312.5,
+  "staff": [
+    { "user_id": 2, "full_name": "Floor Staff", "completed": 12, "cancelled": 1, "avg_duration_seconds": 312.5 }
+  ],
+  "tasks": [
+    { "id": 8, "table_number": "T-01", "status": "completed", "assigned_to_id": 2,
+      "assigned_to_name": "Floor Staff", "notes": "Auto-requested by detections",
+      "created_at": "2026-12-07T12:00:00Z", "completed_at": "2026-12-07T12:05:00Z",
+      "duration_seconds": 240 }
+  ]
+}
+```
+
+`duration_seconds` is measured from `started_at`, falling back to `created_at` when the
+task was never started. Tasks with no assignee are grouped under `Unassigned`
+(`user_id: null`).
 
 ## Cameras
 

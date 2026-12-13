@@ -1,5 +1,6 @@
 import type {
   Camera,
+  CleaningHistory,
   CleaningTask,
   DashboardSummary,
   LoginResponse,
@@ -83,6 +84,8 @@ export const api = {
     request<CleaningTask>(`/tables/${id}/request-cleaning`, { method: 'POST' }),
 
   tasks: (onlyOpen = true) => request<CleaningTask[]>(`/tasks?only_open=${onlyOpen}`),
+
+  history: (days = 7) => request<CleaningHistory>(`/tasks/history?days=${days}`),
 
   updateTask: (id: number, status: TaskStatus) =>
     request<CleaningTask>(`/tasks/${id}`, {

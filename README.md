@@ -148,6 +148,6 @@ PostgreSQL, detector tests, and the frontend build.
 ## Roadmap
 
 - [ ] Custom YOLO dataset for `plate` / `leftover_food` classes
-- [ ] Cleaning history analytics per staff member
+- [x] Cleaning history analytics per staff member (`/history`, admin only)
 - [ ] Kafka/Redis queue between detector and backend for multi-camera scale
 - [ ] Snapshot thumbnails stored in object storage
