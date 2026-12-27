@@ -3,6 +3,7 @@ import threading
 
 from .api_client import BackendClient
 from .config import CameraConfig
+from .overlay import render_mock_svg
 from .status import TableDetection
 
 logger = logging.getLogger(__name__)
@@ -59,11 +60,14 @@ class MockWorker:
             self.camera.id,
             ", ".join(zone.table_number for zone in self.camera.tables),
         )
+        self.client.send_feed_status(self.camera.id, True, None)
         tick = 0
         while not stop_event.is_set():
             tables = generate_tables(
                 [zone.table_number for zone in self.camera.tables], tick
             )
             self.client.send(self.camera.id, tables)
+            svg = render_mock_svg(self.camera.name, self.camera.tables, tables)
+            self.client.send_frame(self.camera.id, svg.encode("utf-8"), "image/svg+xml")
             tick += 1
             stop_event.wait(self.interval)

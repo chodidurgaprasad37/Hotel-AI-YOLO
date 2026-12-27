@@ -109,6 +109,32 @@ task was never started. Tasks with no assignee are grouped under `Unassigned`
 | POST | `/cameras` | admin |
 | PATCH | `/cameras/{id}` | admin |
 | DELETE | `/cameras/{id}` | admin |
+| GET | `/cameras/{id}/frame` | any (logged in) |
+| POST | `/cameras/{id}/frame` | detector (`X-API-Key`) |
+| POST | `/cameras/{id}/feed-status` | detector (`X-API-Key`) |
+
+### Live camera feed
+
+The detector uploads the newest annotated frame for a camera to
+`POST /cameras/{id}/frame` (JPEG, PNG or SVG body, max 2 MB). The Live view polls
+`GET /cameras/{id}/frame` once per second and shows the image.
+
+`GET /cameras/{id}/frame` returns an error when no picture is available:
+
+| Status | Detail | Meaning |
+| ------ | ------ | ------- |
+| 404 | `No live frame yet...` | The detector has not sent a frame for this camera |
+| 503 | message from detector | The detector cannot open the camera (retrying) |
+| 503 | `Camera feed is stale...` | No frame arrived for 10 seconds |
+
+The detector reports camera reachability to `POST /cameras/{id}/feed-status`:
+
+```json
+{ "available": false, "message": "Camera Main Hall CCTV is unavailable — retrying" }
+```
+
+Uploading a new frame clears the error state, so the feed recovers on its own.
+Frames are kept in backend memory (one per camera); there is no history.
 
 ## Dashboard
 

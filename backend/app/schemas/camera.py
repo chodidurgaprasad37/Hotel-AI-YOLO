@@ -26,3 +26,10 @@ class CameraRead(CameraBase):
 
     id: int
     created_at: datetime
+
+
+class FeedStatusUpdate(BaseModel):
+    """Reported by the detector when a camera opens, drops or cannot be read."""
+
+    available: bool
+    message: str | None = Field(default=None, max_length=500)

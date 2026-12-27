@@ -9,6 +9,7 @@ export function CamerasPage() {
   const [source, setSource] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
 
   async function load() {
     try {
@@ -36,6 +37,21 @@ export function CamerasPage() {
       setError(err instanceof Error ? err.message : 'Could not add camera')
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleDelete(camera: Camera) {
+    const confirmed = window.confirm(`Delete camera "${camera.name}"? This cannot be undone.`)
+    if (!confirmed) return
+    setDeletingId(camera.id)
+    setError(null)
+    try {
+      await api.deleteCamera(camera.id)
+      setCameras((current) => current.filter((item) => item.id !== camera.id))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete camera')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -85,6 +101,14 @@ export function CamerasPage() {
                   >
                     {camera.is_active ? 'Active' : 'Paused'}
                   </span>
+                  <button
+                    type="button"
+                    disabled={deletingId === camera.id}
+                    onClick={() => handleDelete(camera)}
+                    className="rounded-lg border border-rose-500/40 px-2.5 py-1 text-xs font-medium text-rose-300 transition hover:border-rose-400 hover:bg-rose-500/10 disabled:opacity-40"
+                  >
+                    {deletingId === camera.id ? 'Deleting…' : 'Delete'}
+                  </button>
                 </li>
               ))}
             </ul>

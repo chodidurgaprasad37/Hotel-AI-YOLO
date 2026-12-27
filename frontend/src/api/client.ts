@@ -98,5 +98,33 @@ export const api = {
   createCamera: (payload: Pick<Camera, 'name' | 'source'> & { location?: string }) =>
     request<Camera>('/cameras', { method: 'POST', body: JSON.stringify(payload) }),
 
+  deleteCamera: (id: number) => request<void>(`/cameras/${id}`, { method: 'DELETE' }),
+
   summary: () => request<DashboardSummary>('/dashboard/summary'),
+}
+
+/** Fetch the newest annotated camera frame; the endpoint needs the bearer token. */
+export async function fetchCameraFrame(cameraId: number, signal?: AbortSignal): Promise<Blob> {
+  const headers = new Headers()
+  const token = getToken()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+
+  const response = await fetch(`${API_URL}/api/v1/cameras/${cameraId}/frame`, {
+    headers,
+    signal,
+    cache: 'no-store',
+  })
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === 'string') message = body.detail
+    } catch {
+      // keep the generic message
+    }
+    throw new ApiError(response.status, message)
+  }
+
+  return response.blob()
 }

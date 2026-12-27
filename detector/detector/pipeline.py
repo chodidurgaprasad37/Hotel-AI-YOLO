@@ -7,6 +7,7 @@ import cv2
 from .api_client import BackendClient
 from .config import CameraConfig
 from .inference import YoloDetector
+from .overlay import draw_live_frame
 from .status import aggregate
 
 logger = logging.getLogger(__name__)
@@ -43,18 +44,21 @@ class CameraWorker:
         while not stop_event.is_set():
             capture = self._open()
             if capture is None:
+                message = f"Camera {self.camera.name} is unavailable — retrying"
                 logger.warning(
                     "Camera %s (%s) unavailable — retrying in %.0fs",
                     self.camera.id,
                     self.camera.name,
                     backoff,
                 )
+                self.client.send_feed_status(self.camera.id, False, message)
                 stop_event.wait(backoff)
                 backoff = min(backoff * 2, 30.0)
                 continue
 
             backoff = 1.0
             logger.info("Camera %s (%s) opened", self.camera.id, self.camera.name)
+            self.client.send_feed_status(self.camera.id, True, None)
             try:
                 self._loop(capture, stop_event)
             finally:
@@ -63,6 +67,11 @@ class CameraWorker:
             if not stop_event.is_set():
                 # Video file reached the end or the stream dropped: reopen shortly.
                 logger.info("Re-opening camera %s", self.camera.id)
+                self.client.send_feed_status(
+                    self.camera.id,
+                    False,
+                    f"Camera {self.camera.name} connection lost — reconnecting",
+                )
                 stop_event.wait(1.0)
 
     def _loop(self, capture: cv2.VideoCapture, stop_event: threading.Event) -> None:
@@ -82,3 +91,10 @@ class CameraWorker:
             detections = self.detector.detect(frame)
             tables = aggregate(detections, self.camera.tables)
             self.client.send(self.camera.id, tables)
+
+            annotated = draw_live_frame(frame, detections, self.camera.tables)
+            ok, buffer = cv2.imencode(
+                ".jpg", annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 75]
+            )
+            if ok:
+                self.client.send_frame(self.camera.id, buffer.tobytes(), "image/jpeg")
