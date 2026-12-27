@@ -46,6 +46,21 @@ Detection payload (one batch per camera per cycle):
 
 Only tables visible in the frame are sent; omitted tables keep their current status.
 
+### Live camera feed
+
+The detector also draws the table ROIs, table labels (`T-01`, ...) and every
+detection box with class and confidence onto each processed frame. It uploads the
+annotated frame as JPEG to `POST /api/v1/cameras/{id}/frame` with the same
+`X-API-Key`. When a camera cannot be opened or loses its stream, the detector posts
+the error to `/api/v1/cameras/{id}/feed-status`.
+
+The backend keeps only the newest frame per camera in memory and serves it to the
+browser at `GET /api/v1/cameras/{id}/frame` (JWT required). The Live view polls this
+endpoint and shows the detector's error message when no frame is available. The
+browser still never talks to the detector, and camera streams stay off the public
+network. In `--mock` mode the detector uploads an SVG placeholder with the same
+table labels, so the UI works without a camera.
+
 ## 3. Table state machine
 
 Statuses: `OCCUPIED`, `EMPTY`, `DIRTY`, `CLEAN`.
